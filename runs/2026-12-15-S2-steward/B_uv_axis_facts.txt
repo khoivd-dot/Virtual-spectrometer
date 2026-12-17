@@ -1,0 +1,8 @@
+Bronte/EEMs Bronte/UV_Bronte.xlsx | sheet IFE diluizioni FILTRATO | wavelength cols 21 | all identical True | n 601 | first 200 | last 800 | min 200 | max 800 | steps {'1': 600} | non-numeric 0
+EEMs with nitrate addition/UV_wastewater with nitrate addition.xlsx | sheet Prove nitrati filtrati | wavelength cols 6 | all identical True | n 601 | first 200 | last 800 | min 200 | max 800 | steps {'1': 600} | non-numeric 0
+Paternò 1/Filtered EEMs Paternò 1/UV_Paternò 1_F.xlsx | sheet Foglio1 | wavelength cols 18 | all identical True | n 601 | first 800 | last 200 | min 200 | max 800 | steps {'-1': 600} | non-numeric 0
+Paternò 1/Unfiltered EEMs Paternò 1/UV_Paternò 1_UF.xlsx | sheet Foglio1 | wavelength cols 18 | all identical True | n 601 | first 800 | last 200 | min 200 | max 800 | steps {'-1': 600} | non-numeric 0
+Paternò2/Filtered EEMs Paternò 2/UV_Paternò 2_F.xlsx | sheet Foglio1 | wavelength cols 1 | all identical True | n 601 | first 800 | last 200 | min 200 | max 800 | steps {'-1': 600} | non-numeric 0
+Paternò2/Unfiltered EEMs Paternò 2/UV_Paternò 2_UF.xlsx | sheet Foglio1 | wavelength cols 1 | all identical True | n 601 | first 800 | last 200 | min 200 | max 800 | steps {'-1': 600} | non-numeric 0
+Pozzillo/Filtered EEMs Pozzillo/UV_Pozzillo_F.xlsx | sheet Foglio1 | wavelength cols 16 | all identical True | n 601 | first 800 | last 200 | min 200 | max 800 | steps {'-1': 600} | non-numeric 0
+Pozzillo/Unfiltered EEMs Pozzillo/UV_Pozzillo_UF.xlsx | sheet Foglio1 | wavelength cols 16 | all identical True | n 601 | first 800 | last 200 | min 200 | max 800 | steps {'-1': 600} | non-numeric 0
