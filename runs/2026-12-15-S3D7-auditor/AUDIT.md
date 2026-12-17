@@ -1,0 +1,9 @@
+# AUDIT: S3 draft D7 bootstrap algorithm (S3_DRAFT.md §1.4), 2026-12-15, Reproducibility Auditor
+Verdict: PASS on 3.13.5 vs 3.11.18 determinism; INCONCLUSIVE for the Guide's 3.9 floor (no 3.9 interpreter on the box; installing one needs SWE vetting).
+- Script: d7_check_SIMULATED_inputs.py (SIMULATED test vectors only, no study data). Auditor-written, so it needs another bot's review before it counts as evidence.
+- Commands: python3 (3.13.5, /usr/bin) and uv-managed CPython 3.11.18, same script. Outputs: out_py3135.json, out_py311.json. Diff excluding the version line: IDENTICAL (2000-replicate means sha256 and both limits, bit for bit, all 3 vectors).
+- Percentile check: statistics.quantiles(n=40, inclusive) elements 0 and 38 equal linear interpolation at h=p(n-1), p=0.025/0.975, to the last 1-2 ulp (e.g. hi 4.0024999999999995 vs 4.002499999999986). So it is the intended 2.5th/97.5th percentile, but a different implementation is not bit-identical: the freeze must name statistics.quantiles itself as normative, not "linear interpolation".
+- Fix needed in S3 text: (1) state statistics.quantiles(..., n=40, method='inclusive') indices [0] and [38] as the normative computation; (2) state the Python floor actually verified (3.11.18 and 3.13.5) or have SWE vet a 3.9 interpreter and rerun this script.
+
+## Addendum 02:20: reproduction of the Steward's D8 Table.xlsx read (A5 bin width)
+Member Interstitial_SNSPD/02_Data/Meta_data/Table.xlsx read in memory: sha256 5dcd4ede67341bef3ac346eebc216678cb3b8ccecb649887d4876dfcbeafbed2 (matches). Sheet labbook1, N1 'Bin_size', N2 'ps/ch'. Raw XML: N3-N6 <v>1.5</v>, N7+ <v>2.0299999999999998</v>; float('2.0299999999999998')==2.03 is True (same IEEE double). Column O 'INI' maps INTs0002 to INT2.ini and INTs0003 to INT1.ini (rows 3-20, matches the Steward). Column P 'Settings' = 'INT2.TRS' for BOTH series, unexplained. No curve opened. Verdict: REPRODUCED for the bin width; count units still unknown.

@@ -1,0 +1,1019 @@
+{
+  "_meta": {
+    "file": "work/frozen.json",
+    "state": "FROZEN",
+    "version": "S3-frozen-1",
+    "frozen_by": "Tyndall Research Lead",
+    "frozen_date": "2026-12-15 (Europe/London = UTC+0)",
+    "audit_state": "awaiting Auditor check against runs/2026-12-15-S3-lead/LEAD_RULINGS.md (tools/check.py allows no 'awaiting audit' status, so plan/tasks.csv S3 stays active)",
+    "extends": {
+      "file": "plan/protocol.json",
+      "sha256": "91cf0ecb97ad9b598b5c876984842df776fe6d734b293ad0dd3c087b4e8dc4e2",
+      "lines": "plan/protocol.json:1-153",
+      "old_version": "draft-1 (plan/protocol.json:2)"
+    },
+    "tools_check_py_sha256": "c6b11d57f92ae0d7112871d4af1abfe65574cd528cb391afa7ad9ce296e78a34",
+    "derived_from": {
+      "runs/2026-12-15-S3-lead/frozen_DRAFT.json": "5753063761f66a41a418473764e5d7afa96b4c57d4ab152bd5cfbe032534492d",
+      "runs/2026-12-15-S3-lead/S3_DRAFT.md": "74fff9cc6fcb056793e4760ad0146ba77d63ce32f265c2e43618077b4527a32c",
+      "runs/2026-12-15-S3-lead/LEAD_RULINGS.md": "681f2d96e6058014a80b23145830198a521812763d03fa621f392bb8db79bd7d"
+    },
+    "citation_form": "Guide:N = Tyndall_Agent_Guide.md line N; paths are workspace-relative",
+    "frozen_file_hash_rule": "A file cannot contain its own SHA-256. The hash of this file is in work/frozen.json.sha256 and in the HANDOFF.md S3 entry. Verify with: sha256sum -c work/frozen.json.sha256 (from the workspace root).",
+    "never_retroactive": "Every addendum is dated, hashed and written before the step it gates. No hypothesis, metric, split, threshold, tie rule or exclusion in this file changes after scores are seen; a change is a new version with old and new text side by side.",
+    "exactly_one_primary_per_study": {
+      "A": "A.primary_comparison (delta30)",
+      "B": "B.primary_comparison (delta_B)",
+      "C": "C.primary_comparison (delta_C)",
+      "note": "A.primary and B.primary are the protocol.json:65,106 text of the same comparison. C.primary and C.optional.primary were renamed, see rule_changes R2."
+    }
+  },
+  "version": "S3-frozen-1",
+  "description": "Proposed design. Copy and freeze a version for the new experiments. Original pilot settings remain fixed.",
+  "offline": true,
+  "pilot": {
+    "seed": 2027,
+    "noise_ps": 6,
+    "threshold_uM": 8,
+    "variation": 1
+  },
+  "independent_blocks": 10,
+  "seed_formula": "base + 100 * block + stage, block 0 through 9 inclusive",
+  "stages": {
+    "train": 0,
+    "development": 1,
+    "test": 2,
+    "sensitivity": 3
+  },
+  "paired_resampling": {
+    "replicates": 2000,
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "seed": 71000,
+    "unit": "seed block (n=10); block value = mean over the block's cases of the paired per-case loss difference (A) or over the four levels of the paired loss difference (B)",
+    "fresh_generator_per_comparison": "random.Random(71000) instantiated anew for each (study, comparison)",
+    "index_draw": "for each of 2000 replicates: idx=[int(rng.random()*10) for _ in range(10)]. Indices come from rng.random() ONLY; never randrange, randint or choices (their draws differ across Python versions).",
+    "replicate_statistic": "math.fsum(d[i] for i in idx)/10",
+    "percentile_method": "OFFICIAL computation: statistics.quantiles(sorted(means), n=40, method='inclusive'); lower = element [0], upper = element [38]. The phrase 'linear interpolation' is NOT the definition; a re-implementation is not bit-identical (differs in the last 1-2 ulp).",
+    "diagnostic_always_reported": "all ten block differences and the count of blocks with difference <0, =0, >0 (descriptive)",
+    "limitation": "Ten blocks; the interval cannot extend beyond the range of the ten block differences. It describes simulation variability only, not population or field uncertainty (Guide:109).",
+    "interval_not_used_for": "C (n=6 properties, n=3 samples): descriptive checks only (Guide:109)",
+    "verified_python": [
+      "3.11.18",
+      "3.13.5"
+    ],
+    "python_3_9": "INCONCLUSIVE: no 3.9 interpreter on the box; not installed. The Guide's 3.9+ floor (Guide:30) is logged under deviations.",
+    "evidence": {
+      "audit": "runs/2026-12-15-S3D7-auditor/AUDIT.md",
+      "audit_sha256": "5d8f0cb330067b61e32baff752092c1f231a32cbb8f5ece13d8732746e46a787",
+      "script": "runs/2026-12-15-S3D7-auditor/d7_check_SIMULATED_inputs.py",
+      "script_sha256": "62e90d24a7957cd97d52897d4249e9f0441f069dec35dde47e9984211e857fef",
+      "outputs": {
+        "out_py311.json": "ae2a1eb2d1443055b70b70c6921f475b268424e95b7310e2f82bf1f0b6e153d4",
+        "out_py3135.json": "19c63f52aad9533f32d02d10d5ca1928a4da402a7d3c9b1919817f0106007690"
+      },
+      "script_review": "PASS by Spectroscopy & Chemometrics Scientist (script review, room message 2026-12-15); the script uses SIMULATED test vectors only, no study data"
+    },
+    "ruling": "D7 final in LEAD_RULINGS.md:61-65"
+  },
+  "A": {
+    "base": 51000,
+    "train_groups": 1500,
+    "dev_groups": 200,
+    "test_groups_per_condition": 200,
+    "train_shift_ps": 20,
+    "primary_test_shift_ps": 30,
+    "control_test_shift_ps": 20,
+    "noise_sd_ps": 6,
+    "stress_noise_sd_ps": [
+      3,
+      10
+    ],
+    "timing_bin_ps": 8,
+    "min_support": 8,
+    "fixed_thresholds_ps": [
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ],
+    "learner_confidence": [
+      0.5,
+      0.65,
+      0.75,
+      0.85,
+      0.95,
+      0.99
+    ],
+    "cost_per_extra": 0.12,
+    "cost_sensitivity": [
+      0,
+      0.05,
+      0.25
+    ],
+    "max_extra": 2,
+    "primary": "development-tuned learner loss minus development-tuned fixed loss at 30 ps",
+    "study_review": {
+      "group_window": 20,
+      "missed_drift_threshold": 3,
+      "trigger": "at_least"
+    },
+    "hypothesis": {
+      "id": "H_A",
+      "direction": "directional, informed by the pilot (pilot is not confirmatory)",
+      "statement": "At 30 ps on ten fresh seed blocks (stage 2), the development-tuned learner has HIGHER mean per-case loss than the development-tuned fixed rule: delta30 = loss(learner) - loss(rule) > 0 (rule better).",
+      "pilot_anchor": {
+        "file": "pilot/results/timing.csv",
+        "lines": "5-7",
+        "fixed_rule_30ps": {
+          "correct_pct": 98.5,
+          "loss": 0.16649999999999998
+        },
+        "local_learner_30ps": {
+          "correct_pct": 83.875,
+          "loss": 0.35355000000000003
+        },
+        "dev_tuned_learner_30ps": {
+          "correct_pct": 83.875,
+          "loss": 0.31935
+        },
+        "note": "single seed 2027, 200 groups, pilot fixed rule at the untuned 12 ps threshold (pilot/studies.py:24,75); values copied from the file, not recomputed"
+      },
+      "guide_question_direction": "Guide:113 asks whether the learner reaches a defensible decision at lower cost; H_A is registered in the opposite direction because the pilot already shows it. A result with delta30<=0 is reported as a failed prediction.",
+      "status": "FIXED (D0)",
+      "limitation": "The pilot anchor is one seed (2027) with the untuned 12 ps rule (pilot/studies.py:24,75). It is not confirmatory."
+    },
+    "primary_comparison": {
+      "name": "delta30",
+      "metric": "mean per-case loss, loss = 1[wrong action] + 0.12 * extra observations (Guide:138)",
+      "definition": "delta30 = loss(development-tuned learner) - loss(development-tuned fixed rule), D=30 ps, noise 6 ps, stage 2, per block over 200 groups x 4 labelled cases = 800 cases, then mean of 10 block values",
+      "sign_convention": "negative favours the learner (Guide:143; plan/protocol.json:65). Lower loss is better (loss counts errors and cost).",
+      "control": "D=20 ps, same definition, descriptive only",
+      "decision_rule": {
+        "learner_wins": "interval upper < 0",
+        "rule_wins": "interval lower > 0",
+        "otherwise": "no difference detected (interval includes 0 or touches it); not evidence of equivalence"
+      }
+    },
+    "descriptive_not_primary": [
+      "delta20 (control)",
+      "accuracy",
+      "missed drift / true drift (drift = label 2, pilot/studies.py:12,59)",
+      "false checks / non-drift cases (pilot/studies.py:60)",
+      "mean extra observations",
+      "fallback rate",
+      "invalid-action count",
+      "noise sensitivity 3 and 10 ps",
+      "cost sensitivity 0, 0.05, 0.25 (rescoring fixed decisions)",
+      "unseen-bin counts",
+      "third policy (empty-bin fallback replaced by tuned rule)",
+      "A4 review-window flags",
+      "pilot anchors"
+    ],
+    "tie_break": [
+      "fewer missed drift cases",
+      "fewer extra requests",
+      "lower numeric setting"
+    ],
+    "selection_loss_comparison": "integer-scaled: 100*wrong + 12*extra over the same n; ties are exact integer equality, no float tolerance",
+    "split_ids": {
+      "train": "A-b{block}-s0-g{g:04d}, g=0..1499",
+      "development": "A-b{block}-s1-g{g:04d}, g=0..199",
+      "test": "A-b{block}-s2-g{g:04d}, g=0..199 (same group IDs for 20 and 30 ps; paired errors, Guide:143)",
+      "sensitivity": "A-b{block}-s3-g{g:04d}, g=0..199",
+      "case_id": "<group id>-c{label}, label 0..3 (pilot/studies.py:12)"
+    },
+    "stage_use": {
+      "noise_sensitivity": 3,
+      "cost_sensitivity": "rescore stage-2 fixed decisions (no new data)",
+      "primary_and_control": 2,
+      "training_and_selection": "0 and 1 only",
+      "stage3_includes_primary_setting_rerun": true,
+      "ruling": "D4"
+    },
+    "review_windows": {
+      "group_window": 20,
+      "missed_drift_threshold": 3,
+      "trigger": "at_least",
+      "windows_per_block_per_shift": 10,
+      "derivation": "test_groups_per_condition 200 (plan/protocol.json:31) / group_window 20 (plan/protocol.json:67)",
+      "data": "stage 2, non-overlapping consecutive windows in the shuffled presentation order",
+      "shifts_ps": [
+        20,
+        30
+      ],
+      "policies": [
+        "development-tuned learner",
+        "development-tuned fixed rule"
+      ],
+      "boundary_fixture": "two misses -> no flag; three misses -> flag",
+      "reviewer_labels_only_after_window": true,
+      "pivot_test": "development data only (Guide:158)",
+      "ruling": "D5"
+    },
+    "third_policy": {
+      "status": "OPEN",
+      "addendum": "OA1",
+      "ruling": "D9",
+      "descriptive_only": true
+    },
+    "legacy_learner_facts": {
+      "bin": "x//8, Python floor division, no clamp at zero (pilot/studies.py:39,46)",
+      "min_support": "number of TRAINING cases sharing the prefix bin >= min_support (pilot/studies.py:49); not an observation count",
+      "vote_ties": "Counter.most_common(1): equal counts resolved by first-encountered training order (pilot/studies.py:48)",
+      "empty_prefix_fallback": "last majority seen, initial 'normal' (pilot/studies.py:44,51)",
+      "pilot_selection_rule": "loss only; first listed wins ties (pilot/studies.py:71); reported only as 'pilot anchor'"
+    },
+    "A5": {
+      "status": "conditional; skipped unless every precondition below is met before any curve is opened",
+      "rule_current_text": "Sourced only from: RA1 (doi 10.1117/1.JBO.28.12.121202); or the record's own written documentation (README, Info.json, text files, or the record's settings table Table1); or the record's .ini acquisition settings combined with an explicit formula and definitions in the official Becker & Hickl manual that explicitly covers the SPC-131 board (primary source, URL and date read recorded). Reader code constants, the BinSize field in any .DAT file, and a manual alone without the .ini settings do NOT count. Nobody reads reader-code values or .DAT BinSize. There will be no author contact.",
+      "rule_changes": [
+        "D8",
+        "D8b",
+        "D8c (old and new text in LEAD_RULINGS.md:12-16,36-45,67-73; made before any A5 result existed)"
+      ],
+      "bin_width_ps_per_channel": {
+        "source": "runs/2026-12-15-S2-steward/A_table1_read_D8.txt (Table.xlsx, sheet labbook1, column N 'Bin_size', unit row 'ps/ch')",
+        "source_sha256": "345787ef7b770195554ed3bf36cbfb4ed507cb07c8cc12abd75e05924f237249",
+        "table_member": "Interstitial_SNSPD/02_Data/Meta_data/Table.xlsx",
+        "table_member_sha256": "5dcd4ede67341bef3ac346eebc216678cb3b8ccecb649887d4876dfcbeafbed2",
+        "series": {
+          "INTs0002": {
+            "ini": "INT2.ini",
+            "lambda": "600:1100:20",
+            "value_as_stored": "1.5",
+            "unit": "ps/ch"
+          },
+          "INTs0003": {
+            "ini": "INT1.ini",
+            "lambda": "600:1300:20",
+            "value_as_stored": "2.0299999999999998",
+            "unit": "ps/ch",
+            "note": "stored as 2.0299999999999998 in the XML; same IEEE double as 2.03 (AUDIT.md addendum); never rounded in any file"
+          }
+        },
+        "never_pooled": "The two series are analysed separately and never pooled under one bin width.",
+        "reproduced_by_auditor": "runs/2026-12-15-S3D7-auditor/AUDIT.md addendum (Table.xlsx read)"
+      },
+      "count_units": {
+        "status": "OPEN",
+        "addendum": "OA2",
+        "state": "unknown; Table1 does not state them (A_table1_read_D8.txt:366)"
+      },
+      "board_conflict": {
+        "record_Info_json": "\"TCSPC\": \"SPC131\" (runs/2026-12-15-S2-steward/A_readme_facts.md:12)",
+        "RA1_s3_1": "Becker & Hickl SPC-130 (runs/2026-12-15-A5precheck-dps/RA1_reading.md:7)",
+        "ruling": "D8c: the record's metadata outranks the paper for this record's hardware; the manual must explicitly cover SPC-131; reported in A5 either way"
+      },
+      "decision_path": {
+        "1": "Decision Policy Scientist finds the manufacturer manual (official Becker & Hickl, explicitly covering SPC-131) and records URL and date read.",
+        "2": "The manual must state (i) the formula mapping the .ini fields (tac_range, adc_resolution, tac_gain; INT1.ini and INT2.ini L30-35) to time per channel and (ii) what the histogram values represent. Formula and .ini values recorded verbatim.",
+        "3": "Decision Policy Scientist computes ps/ch from the .ini values; the Auditor reproduces it before any curve is opened.",
+        "4": "If the computed ps/ch disagrees with Table1: A5 STOPS and the difference is reported. If it agrees: it is a cross-check only; the sourced value stays Table1.",
+        "5": "If no manual explicitly covers SPC-131, or the formula differs between SPC-130 and SPC-131, or the manual gives no explicit formula or count definition: A5 is skipped."
+      },
+      "skip_reasons": {
+        "count_units_or_formula_missing": "bin width and count units not documented by source",
+        "board_documentation": "acquisition board documentation conflict/unavailable"
+      },
+      "default_outcome": "skipped unless OA2 closes with both values sourced",
+      "no_inference": "nobody infers bin width or counts from the data, undocumented header bytes (764-byte header, 204-byte subheader), or code constants",
+      "process_note": "03_Tools reader source was read as text before the Lead's instruction not to open it reached the team (LEAD_RULINGS.md:45). No value taken from it is used.",
+      "status_word_note": "'skipped' is used for undocumented metadata; Guide:69 reserves it for absent files or an unavailable local model. Logged under deviations.",
+      "all_a5_comparisons": "descriptive",
+      "branch_outputs_label": "MIXED_ prefix for outputs combining measured curves with injected changes (Guide:97)",
+      "addendum_before_any_score": "OA3"
+    },
+    "AX": {
+      "status": "skipped",
+      "reason": "no local model; AUDIT0 probe found no ollama or llama-cli on PATH (runs/2026-12-15-AUDIT0-auditor/AUDIT_PLAN.md:173); cloud CLIs are not local inference (Guide:43,181)",
+      "title_if_skipped": "Sequential decision benchmark (Guide:181)"
+    },
+    "tie_break_ruling": "D3"
+  },
+  "B": {
+    "base": 61000,
+    "unit": "micromolar phosphate",
+    "threshold": 8,
+    "stress_thresholds": [
+      7,
+      9
+    ],
+    "days_per_split": 100,
+    "per_day_per_level": 50,
+    "margin_grid": [
+      0,
+      0.25,
+      0.5,
+      1
+    ],
+    "development_shared_variance_fraction": 0,
+    "primary_shared_variance_fraction": 0.5,
+    "other_shared_variance_fractions": [
+      0,
+      0.9
+    ],
+    "sd_multipliers": [
+      0.5,
+      1,
+      1.5
+    ],
+    "max_repeats": 1,
+    "cost_per_repeat": 0.05,
+    "repeat_cost_sensitivity": [
+      0,
+      0.1,
+      0.25
+    ],
+    "primary": "selected one-repeat policy loss minus never-repeat loss averaged equally over levels",
+    "hypothesis": {
+      "id": "H_B",
+      "direction": "directional prior, low confidence; no pilot repeat result exists",
+      "statement": "At rho=0.5, k=1, threshold 8 uM, stage 2, the development-selected margin policy has LOWER mean loss than never-repeat: delta_B = loss(selected) - loss(never repeat) < 0.",
+      "basis": "Guide:238 gives Var(mean of two) = (k s)^2 (1+rho)/2, i.e. 0.75 x single-reading variance at rho=0.5; whether the net loss falls after the repeat cost depends on the margin chosen at rho=0 (Guide:234). The pilot has retest rates but no completed retest (Guide:203).",
+      "zero_result": "selected margin 0 in every block makes delta_B exactly 0; valid (Guide:235)",
+      "status": "FIXED (D0, labelled low-confidence prior)"
+    },
+    "primary_comparison": {
+      "name": "delta_B",
+      "metric": "loss = final errors/all + 0.05 x repeats/all, averaged equally over the four levels (Guide:234; plan/protocol.json:100,106)",
+      "definition": "delta_B = loss(development-selected margin policy) - loss(never repeat), rho=0.5, k=1, threshold 8, stage 2, per block over 4 levels x 5000 first readings, then mean of 10 block values",
+      "sign_convention": "negative favours the second reading",
+      "decision_rule": {
+        "second_reading_helps": "interval upper < 0",
+        "second_reading_hurts": "interval lower > 0",
+        "otherwise": "no difference detected"
+      }
+    },
+    "descriptive_not_primary": [
+      "always-repeat and every fixed margin vs never repeat",
+      "per-level results",
+      "average with the 8.5 uM level removed",
+      "corrections vs reversals per 1,000 initial observations",
+      "rho 0 and 0.9",
+      "k 0.5 and 1.5",
+      "thresholds 7 and 9",
+      "repeat costs 0, 0.10, 0.25",
+      "three pilot measures (referral rate, conditional error, wrong per draw)",
+      "variance-formula confirmation over all pairs"
+    ],
+    "tie_break": [
+      "fewer repeats",
+      "smaller margin"
+    ],
+    "selection_loss_comparison": "integer-scaled: sum over levels of (20*errors + repeats), equal n per level; exact integer ties",
+    "development_selection": {
+      "stage": 1,
+      "rho": 0,
+      "k": 1,
+      "threshold": 8
+    },
+    "split_ids": {
+      "development": "B-b{block}-s1-d{day:03d}-i{i:02d}-L{level_idx}",
+      "test": "B-b{block}-s2-... (same pattern)",
+      "sensitivity": "B-b{block}-s3-... (same pattern)",
+      "days": "d=0..99, i=0..49, level_idx 0..3 for nominal [5.5,8.5,11.5,25.0] (pilot/studies.py:88-89)",
+      "training_stage_0": "unused by B (no training); stage-0 seed reserved",
+      "ruling": "R1: -L{level_idx}, idx 0..3 for nominal [5.5, 8.5, 11.5, 25.0] uM (S3_DRAFT.md:236 '-L{level}' superseded)"
+    },
+    "stage_use": {
+      "primary": 2,
+      "stress_one_factor_at_a_time": 3,
+      "stage3_includes_primary_setting_rerun": true,
+      "repeat_cost_sensitivity": "rescore fixed decisions"
+    },
+    "failed_policy_definition": {
+      "ruling": "D1",
+      "failed": "a policy whose percentile-interval lower bound is > 0 versus never-repeat at the primary setting (rho 0.5, k 1, threshold 8, stage 2)",
+      "reported_beside": "'worse (point estimate)' = point estimate > 0",
+      "if_none_fails": "report that no policy met the definition and name the worst policy; the definition is not widened afterwards"
+    },
+    "B4": {
+      "status": "conditional; blocked until OA4 is closed (D10). The RAR-tool condition is cleared: RB1 was extracted with SWE-vetted 7zz 26.06 into data/derived/B (174 files, 16,699,088 bytes); hashes in data/derived/DERIVED_B.SHA256SUMS.",
+      "data": {
+        "raw": "data/raw/B/Dataset_Inner Filter and TSS.rar",
+        "raw_sha256": "267acd975417b9342a89a4f5b61381a7b21853906a89b344e78a68fcc1ed9b1b",
+        "derived": "data/derived/B",
+        "derived_sums": "data/derived/DERIVED_B.SHA256SUMS",
+        "derived_sums_sha256": "ad1d8a16878cb5595ca5d1858bdcc8024680e8567bc81c0c2497ee7c4b37ab18",
+        "extraction_record": "runs/2026-12-15-S2-steward/ (B_RUNFILES.SHA256SUMS, B_readme_facts.md) and HANDOFF.md S2 checkpoint 3"
+      },
+      "known_irregularity": {
+        "file": "data/derived/B/Bronte/EEMs Bronte/Bronte_75_F.txt",
+        "fact": "43 excitation points at about 5.4-5.5 nm; the other 150 EEM files have 47 points at 5.0 nm (runs/2026-12-15-S2-steward/B_readme_facts.md:61)",
+        "exclusion": "none",
+        "grid_handling": {
+          "status": "OPEN",
+          "addendum": "OA4"
+        }
+      },
+      "units_unknown": "EEM intensity unit; which axis is excitation and which is emission; absorbance path length (S2 Steward report). Absorbance listed in cm-1 per xlsx headers. Settled only by the B4 addendum from the files' own headers and Note files.",
+      "channel_parameters": {
+        "source": "Guide:254 (copied; NOT verified against RB2 datasheet Fig. 7)",
+        "centres_nm": [
+          415,
+          445,
+          480,
+          515,
+          555,
+          590,
+          630,
+          680
+        ],
+        "fwhm_nm": [
+          26,
+          30,
+          36,
+          39,
+          39,
+          40,
+          50,
+          52
+        ],
+        "sd_formula": "FWHM/2.35482",
+        "grid_nm": "380-780 declared common grid (Guide:255)",
+        "datasheet_check": {
+          "status": "OPEN",
+          "addendum": "OA4",
+          "ruling": "D10: a dated read of AS7341 DS000504 Fig. 7 is required"
+        }
+      },
+      "target": "dilution fraction only if the preparation metadata identify it (Guide:251); no phosphate labels on these spectra; the nitrate folder stays out",
+      "all_b4_comparisons": "descriptive; no interval",
+      "addendum_gate": "OA4 before any B4 modelling or scoring"
+    }
+  },
+  "C": {
+    "unit": "mm phantom thickness",
+    "offsets_mm": [
+      5,
+      6,
+      7
+    ],
+    "hidden_mm": 6,
+    "sensitivity": "mean absolute error with and without each ratio and interval endpoint scenarios",
+    "optional": {
+      "offsets_mm": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "barrier_dev_mm": [
+        5,
+        10
+      ],
+      "barrier_test_mm": 15,
+      "reference_triplet_mm": [
+        1,
+        4,
+        8
+      ],
+      "secondary": "mean absolute residual on the five omitted observations"
+    },
+    "synthetic_profiles": {
+      "seed": 81000,
+      "bend_positions": [
+        2,
+        4,
+        6
+      ],
+      "profiles_per_layer": 30,
+      "noise_sd": 0.02,
+      "layer_map": {
+        "b=2": "5 mm mock layer (development)",
+        "b=4": "10 mm mock layer (development)",
+        "b=6": "15 mm mock layer (held out)"
+      },
+      "held_out_layer_status": "FIXED (D6): b=6, the 15 mm mock layer",
+      "draw_order": "one random.Random(81000); for b in (2,4,6): for p in 0..29: for x in 1..8: value = 1/(1+exp(-(x-b))) + gauss(0,0.02)",
+      "sample_id": "SIM-L{layer_mm}-p{p:02d}",
+      "labels": "SIMULATED in file name, header and prose"
+    },
+    "unit_labels": {
+      "offsets_mm": "mm lateral collection offset",
+      "cutoff_mm": "mm overlying phantom thickness",
+      "barrier_mm": "mm barrier thickness",
+      "rule": "every C table column name carries which mm it is (Guide:87; AUDIT_PLAN.md:389)"
+    },
+    "hypothesis": {
+      "id": "H_C",
+      "direction": "directional, retrospective, NOT a blind test (Guide:277)",
+      "statement": "Replacing the linear midpoint prediction by the model-assisted prediction does not lower the median absolute error over the six properties: delta_C = median|adjusted - y6| - median|linear - y6| > 0.",
+      "basis": "pilot/results/raman.csv:2-7 and runs/2026-12-15-AUDIT0-auditor/checkpoint_arith_recompute.txt:12,14 (median linear 0.2300000000000001, median adjusted 0.2850000000000008, improved count 2). Values are known; this registers the expectation, it does not test it.",
+      "status": "FIXED (D0, labelled retrospective)"
+    },
+    "primary_comparison": {
+      "name": "delta_C",
+      "metric": "median over six properties of absolute error in mm overlying phantom thickness",
+      "definition": "delta_C = median(|adjusted - y6|) - median(|linear - y6|), adjusted minus baseline (Guide:285)",
+      "headline_value_reported_alongside": "median |linear - y6| over six (what is lost by dropping the 6 mm offset)",
+      "sign_convention": "negative favours the model-assisted prediction",
+      "interval": "none; descriptive checks only (Guide:109)",
+      "decision_rule": {
+        "adjusted_better": "delta_C < 0 and the sign is unchanged in all six leave-one-property-out recomputations",
+        "adjusted_not_better": "delta_C >= 0 and the sign is unchanged in all six",
+        "otherwise": "sign depends on the property dropped; report as fragile"
+      },
+      "decision_rule_status": "FIXED (D2)"
+    },
+    "n6_method": {
+      "unit": "property (six related ratios from one source; not exchangeable)",
+      "method": "report all six per-property errors for both methods, the primary difference, six leave-one-property-out recomputations of it, count improved, endpoint envelope (6 x 4 = 24 combinations)",
+      "why_no_interval": "six dependent values; Guide:109 says use transparent descriptive checks for C; Guide:286 forbids choosing an exclusion after seeing results; the endpoint envelope is a scenario analysis, not a calibrated interval (Guide:287)"
+    },
+    "descriptive_not_primary": [
+      "mean, maximum, count improved",
+      "leave-one-property-out",
+      "endpoint envelope",
+      "point estimate inside reported 6 mm interval",
+      "envelope overlaps interval",
+      "slope identity",
+      "C3 evaluator tests",
+      "C4 profiles"
+    ],
+    "exclusions": "none for C1 and C2 (all six retained as primary, Guide:286)",
+    "C4": {
+      "status": "conditional; needs an addendum before any profile is opened",
+      "material_handling": {
+        "rule": "The barrier material is recorded as UNRESOLVED and no analysis step, selection or claim depends on it. Three statements are kept side by side: data page 'clear acrylic and blue polypropylene' (data/inputs.csv:4), DataCite 'clear acrylic', manuscript 'PET' (Guide:307; plan/sources.csv:12). The barrier is identified only by thickness and offset headers. A material named inside the archive is added as a fourth statement; it does not overwrite the others.",
+        "status": "requirement FIXED; the addendum OA5 writes the final wording before any profile is opened"
+      },
+      "holdout": "15 mm layer scored once after the 5 and 10 mm selection manifest is hashed (Guide:300; tasks.csv:18)",
+      "comparators": [
+        "endpoints 1 and 8 two-point slope",
+        "triplet 1/4/8",
+        "selected triplet"
+      ],
+      "resampling_unit": "sample within layer (three per layer per Guide:307, unverified); repeats aggregated within sample (Guide:312); no interval at n=3, per-sample values shown",
+      "window_and_processing_rules": {
+        "status": "OPEN",
+        "addendum": "OA5"
+      },
+      "exclusion_rules": {
+        "status": "OPEN",
+        "addendum": "OA5"
+      },
+      "all_c4_comparisons": "descriptive",
+      "headline_metric": {
+        "descriptive": true,
+        "text": "absolute slope deviation relative to the eight-point slope",
+        "old_text_protocol_json_139": "absolute slope deviation relative to the eight-point slope",
+        "ruling": "R2"
+      },
+      "data": {
+        "raw": "data/raw/C/Data_for_pure.zip",
+        "sha256": "4696981b113d80d30476ae33e6a49cce8f7319edc98e231612c2d2f7f4809664",
+        "bytes": 606804866,
+        "verification": "size only; no publisher checksum; zipfile testzip OK, 438 members",
+        "size_note": "606,804,866 bytes = 578.69 MiB, consistent with the stated 579 MB if that figure is in MiB; the source does not state the unit; size-consistent only (data/inputs.csv:4)",
+        "readme": "none in the zip; units unknown"
+      },
+      "addendum_gate": "OA5 before any C4 profile is opened"
+    },
+    "headline_value": {
+      "descriptive": true,
+      "text": "median absolute midpoint error across six ratios (the median |linear - y6|, what is lost by dropping the 6 mm offset), reported beside delta_C",
+      "old_text_protocol_json_116": "median absolute midpoint error across six ratios",
+      "ruling": "R2"
+    }
+  },
+  "s3": {
+    "input_digests": {
+      "plan/protocol.json": "91cf0ecb97ad9b598b5c876984842df776fe6d734b293ad0dd3c087b4e8dc4e2",
+      "tools/check.py": "c6b11d57f92ae0d7112871d4af1abfe65574cd528cb391afa7ad9ce296e78a34",
+      "Tyndall_Agent_Guide.md": "c7172cae220534920cae4e54d2adb699eca0f256fd2f055fcad2b933f5e10123",
+      "AGENTS.md": "6e267c6c531147a68c3ad2ef6accedf7800762079c126b1c2c3f173dbdd463c0",
+      "plan/sources.csv": "11a5a67bd8ebf4455d149baed9484236639968e7b90d3dacbdaf53faa0fe69aa",
+      "plan/pilot.sha256": "724cc15041b51bf7ad456835056dd8c220f5095cedc0714e28d3721f379f92d6",
+      "data/inputs.csv (live; value at freeze)": "d57d2c57f23397d415516242477a03f7feddf81ac0a096e5dfa0871e16646def",
+      "data/inputs_provenance.csv (live; value at freeze)": "d169f230d17b9ffc64acb7ce6abaf60266c2959c3d2a89be79425d3237779ac2",
+      "plan/tasks.csv and HANDOFF.md": "live files; pre and post hashes of this freeze are in runs/2026-12-15-S3-lead/freeze_pre_state.sha256 and freeze_post_state.sha256"
+    },
+    "seed_registry": {
+      "plain_seeds": {
+        "A": "51000 + 100*block + stage, block 0..9, stage 0..3 -> 40 seeds, 51000..51903",
+        "B": "61000 + 100*block + stage -> 40 seeds, 61000..61903",
+        "bootstrap": 71000,
+        "synthetic_C": 81000,
+        "pilot": "2027 (plus 2028, 2029 used inside the pilot harness, pilot/studies.py:67-74)"
+      },
+      "sources": {
+        "2027": [
+          "plan/protocol.json:6",
+          "pilot/run.py:102",
+          "Tyndall_Agent_Guide.md:77"
+        ],
+        "51000": [
+          "plan/protocol.json:28",
+          "Tyndall_Agent_Guide.md:107"
+        ],
+        "61000": [
+          "plan/protocol.json:73",
+          "Tyndall_Agent_Guide.md:107"
+        ],
+        "71000": [
+          "plan/protocol.json:25",
+          "Tyndall_Agent_Guide.md:109"
+        ],
+        "81000": [
+          "plan/protocol.json:143",
+          "Tyndall_Agent_Guide.md:303"
+        ]
+      },
+      "checked_by_tools_check_py": "A and B blocks only (tools/check.py:41-43); 2027, 71000, 81000 unchecked there",
+      "extra_check": "Auditor-reviewed script lists all seeds above and asserts uniqueness (no edit to tools/check.py)",
+      "substreams": {
+        "rule": "extra noise sources use random.Random(1000*seed + k); k=1 presentation-order shuffle, k=2 reserved, k=3 binomial thinning (A5 only)",
+        "status": "FIXED (D11): random.Random(1000*seed + k)",
+        "no_string_hash": "Python hash() of strings is never used (Guide:107)",
+        "collision_note": "smallest substream seed 1000*51000=51,000,000 exceeds every plain seed"
+      }
+    },
+    "split_digest": {
+      "status": "FIXED (D12): method as in per_split/master/observation_bank_digest; the digests themselves do not exist yet (OA6)",
+      "per_split": "sha256 of canonical_json({'project':P,'block':b,'stage':s,'condition':<list of shifts or levels>,'ids':sorted(ids)})",
+      "canonical_json": "json.dumps(obj, sort_keys=True, separators=(',',':'), ensure_ascii=True).encode('utf-8')",
+      "master": "sha256 of canonical_json(list of {'project','block','stage','digest'} sorted by project, block, stage)",
+      "id_formats": "see A.split_ids and B.split_ids; real-data branches: sorted 'layer_mm|sample_id' (C4), sorted source-water names (B4), sorted recording-group IDs (A5), each written in that branch's addendum before scores are viewed",
+      "saved_to": "work/split_digests.json (does not exist at freeze; OA6)",
+      "observation_bank_digest": "sha256 of canonical_json of the generated observation lists (floats as Python shortest repr via json.dumps, never rounded); train and development banks recorded in the selection manifest; test bank computed at final-phase start BEFORE scoring and written to run.json; replay must reproduce",
+      "limitation": "An ID digest fixes membership and order of IDs, not that observations are independent; independence rests on disjoint seeds plus the duplicate-base-curve test (Guide:164).",
+      "generator_owner": {
+        "A": "Decision Policy Scientist",
+        "B_and_C": "Spectroscopy & Chemometrics Scientist (accepted in the room)",
+        "reproduced_by": "Reproducibility Auditor, independently",
+        "ruling": "D12",
+        "addendum": "OA6"
+      }
+    },
+    "run_phases": {
+      "commands": "python3 work/run_all.py --phase dev|final|replay --config work/frozen.json --out runs/<new empty dir> (Guide:342-344; to be built, Guide:105)",
+      "final_refuses": "manifest missing or digest differs (Guide:347)",
+      "python": "python3 (box has no 'python', lessons.md:6)"
+    },
+    "simulated_naming": {
+      "rule": "SIMULATED_ prefix on every file whose content comes from generated or synthetic data; MIXED_ on measured-plus-injected; header column evidence_type and prose label also required (team rule; Lead decision)",
+      "rename_map": {
+        "timing_choices.csv": "SIMULATED_timing_choices.csv",
+        "timing_events.csv": "SIMULATED_timing_events.csv",
+        "timing_blocks.csv": "SIMULATED_timing_blocks.csv",
+        "review_windows.csv": "SIMULATED_review_windows.csv",
+        "paired loss plot (A, name unspecified at Guide:167)": "SIMULATED_A_paired_loss.svg",
+        "trace showing when the reference matters (A)": "SIMULATED_A_reference_trace.svg",
+        "water_levels.csv": "SIMULATED_water_levels.csv",
+        "water_choices.csv": "SIMULATED_water_choices.csv",
+        "water_blocks.csv": "SIMULATED_water_blocks.csv",
+        "water_transitions.csv": "SIMULATED_water_transitions.csv",
+        "wrong-vs-repeats plot (B, Guide:247)": "SIMULATED_B_wrong_vs_repeats.svg",
+        "selection.json (dev manifest, Guide:347), A and B": "SIMULATED_selection.json",
+        "triplet_ranking.csv (synthetic family, Guide:303)": "SIMULATED_triplet_ranking.csv",
+        "sparse_results.csv (synthetic family)": "SIMULATED_sparse_results.csv",
+        "selection manifest (synthetic C)": "SIMULATED_selection_manifest.json",
+        "A5 outputs with injected changes": "MIXED_<name>"
+      },
+      "not_renamed": {
+        "triplet_ranking.csv, sparse_results.csv from real C4 profiles": "stay unprefixed; evidence_type measured_raw/derived; kept in a separate run folder from synthetic ones (Guide:303)",
+        "raman_cutoffs.csv, raman_influence.csv, raman_envelopes.csv (Guide:291)": "not generated here; published_summary/derived; published Monte Carlo columns headed as published, not run here",
+        "run.json, frozen.json, split_digests.json, SHA256SUMS": "metadata; carry evidence_type inside; not result tables",
+        "pilot/results/*": "supplied and hash-locked (plan/pilot.sha256); names cannot change; cited as simulated by content in prose"
+      },
+      "folder_names": "unchanged (Guide:106 uses runs/A_dev_001/); run.json evidence_type = ['simulated']"
+    },
+    "pushes": {
+      "rule": "each push needs the task's AUDIT.md path and the commit's file list, matched against the audited run folder (Lead message to Auditor)",
+      "status": "Not an S3 item (D13). On hold until Tran confirms to Projects Manager K. No repository exists."
+    },
+    "evidence_cell_rule": "after an Auditor PASS the tasks.csv evidence cell holds the AUDIT.md path (HANDOFF.md:19); one path only (tools/check.py:31-35)",
+    "who_runs_check_py": "only the Auditor or Lead (it writes temp folders in runs/, AUDIT_PLAN.md:381)",
+    "skipped_blocked_register": {
+      "AX": "skipped",
+      "A5": "skipped by default unless preconditions met",
+      "B4": "blocked",
+      "C4": "conditional, material rule above"
+    },
+    "data_sums": {
+      "A_C_B_raw": {
+        "file": "runs/2026-12-15-S2-steward/SHA256SUMS",
+        "sha256": "62753ec20acc8bfc0540780a0d13dfe9c3a4ea2b27a293180618284907f59661",
+        "entries": {
+          "RA2": "5868421b74041caad543a397b16276e7066b97e3da0aa1d826a68f0ed68dd123",
+          "RC1": "4696981b113d80d30476ae33e6a49cce8f7319edc98e231612c2d2f7f4809664",
+          "RB1": "267acd975417b9342a89a4f5b61381a7b21853906a89b344e78a68fcc1ed9b1b"
+        }
+      },
+      "B_derived": {
+        "file": "data/derived/DERIVED_B.SHA256SUMS",
+        "sha256": "ad1d8a16878cb5595ca5d1858bdcc8024680e8567bc81c0c2497ee7c4b37ab18"
+      },
+      "B_runfiles": {
+        "file": "runs/2026-12-15-S2-steward/B_RUNFILES.SHA256SUMS",
+        "sha256": "fe2abc8f98a105a57ec56a62f500b35e7782a552772a4b08c924d570a49fdf04"
+      },
+      "check_before_every_analysis_run": "sha256sum -c runs/2026-12-15-S2-steward/SHA256SUMS && sha256sum -c data/derived/DERIVED_B.SHA256SUMS; a mismatch stops everyone"
+    },
+    "authorisation_record": "HANDOFF.md S2 authorisation entry '2026-12-15 ~02:20 Europe/London. Research Lead' (D15)"
+  },
+  "acceptance_verbatim": {
+    "S1": {
+      "source": "plan/tasks.csv:2",
+      "text": "Eight tests pass and checkpoint values match",
+      "status_when_read": "done"
+    },
+    "S2": {
+      "source": "plan/tasks.csv:3",
+      "text": "Record presence, file hashes, units and exclusions for each source",
+      "status_when_read": "active"
+    },
+    "S3": {
+      "source": "plan/tasks.csv:4",
+      "text": "Save config and split digests with assumptions before final scoring",
+      "status_when_read": "pending"
+    },
+    "A1": {
+      "source": "plan/tasks.csv:5",
+      "text": "Hidden observation tests pass and matched case identities stay private",
+      "status_when_read": "pending"
+    },
+    "A2": {
+      "source": "plan/tasks.csv:6",
+      "text": "Both comparators see the same training and development cases",
+      "status_when_read": "pending"
+    },
+    "A3": {
+      "source": "plan/tasks.csv:7",
+      "text": "10 seed blocks with a locked 30 ps comparison and cost sensitivity",
+      "status_when_read": "pending"
+    },
+    "A4": {
+      "source": "plan/tasks.csv:8",
+      "text": "Reconstruct one missed shift and a study-level decision or document zero failures",
+      "status_when_read": "pending"
+    },
+    "A5": {
+      "source": "plan/tasks.csv:9",
+      "text": "Data map verified and measured changes kept distinct from injected faults",
+      "status_when_read": "pending"
+    },
+    "AX": {
+      "source": "plan/tasks.csv:10",
+      "text": "Same observations and costs with logged invalid outputs",
+      "status_when_read": "pending"
+    },
+    "B1": {
+      "source": "plan/tasks.csv:11",
+      "text": "Check bias and standard deviations and two probability denominators",
+      "status_when_read": "pending"
+    },
+    "B2": {
+      "source": "plan/tasks.csv:12",
+      "text": "Paired data for all margins with exact boundary tests and one repeat maximum",
+      "status_when_read": "pending"
+    },
+    "B3": {
+      "source": "plan/tasks.csv:13",
+      "text": "Report level results and threshold sensitivity including a failed policy",
+      "status_when_read": "pending"
+    },
+    "B4": {
+      "source": "plan/tasks.csv:14",
+      "text": "Hold out source waters and report dilution errors without nutrient claims",
+      "status_when_read": "pending"
+    },
+    "C1": {
+      "source": "plan/tasks.csv:15",
+      "text": "Match pilot cutoffs and verify the slope identity",
+      "status_when_read": "pending"
+    },
+    "C2": {
+      "source": "plan/tasks.csv:16",
+      "text": "Six leave-one-ratio-out comparisons and endpoint sensitivity table",
+      "status_when_read": "pending"
+    },
+    "C3": {
+      "source": "plan/tasks.csv:17",
+      "text": "Known profiles, tie handling, separation and missing data tests pass",
+      "status_when_read": "pending"
+    },
+    "C4": {
+      "source": "plan/tasks.csv:18",
+      "text": "Lock a triplet on development layers before scoring 15 mm once",
+      "status_when_read": "pending"
+    },
+    "D1": {
+      "source": "plan/tasks.csv:19",
+      "text": "One traceable figure and evidence record per study",
+      "status_when_read": "pending"
+    },
+    "D2": {
+      "source": "plan/tasks.csv:20",
+      "text": "Re-run tests and compare regenerated metrics and digests",
+      "status_when_read": "pending"
+    },
+    "D3": {
+      "source": "plan/tasks.csv:21",
+      "text": "All three projects represented and limitations and learning goals explicit",
+      "status_when_read": "pending"
+    }
+  },
+  "evidence_labels_vocabulary": "published_summary, measured_raw, derived, simulated, mixed, fixture (Guide:91-98)",
+  "skipped_blocked_register": {
+    "AX": {
+      "status": "skipped",
+      "reason": "no local model (AUDIT_PLAN.md:173; Guide:43,181); the evidence file with the reason is written when the Lead sets the AX row (OA8)"
+    },
+    "A5": {
+      "status": "conditional, skip rule in A.A5",
+      "open": "OA2"
+    },
+    "B4": {
+      "status": "blocked pending OA4 (D10)",
+      "extractor": "cleared"
+    },
+    "C4": {
+      "status": "conditional, gated by OA5"
+    }
+  },
+  "rule_changes": [
+    {
+      "id": "D8",
+      "old": "RA1 or the record's own written documentation (README, Info.json or text files)",
+      "new": "RA1 or the record's own written documentation (README, Info.json, text files, or the record's settings table Table1)",
+      "where": "LEAD_RULINGS.md:12-16",
+      "before_any_result": true
+    },
+    {
+      "id": "D8b",
+      "old": "D8 text",
+      "new": "D8 text, plus: the record's .ini acquisition settings combined with an explicit formula and definitions in the manufacturer's official Becker & Hickl manual (primary source, URL and date read recorded)",
+      "where": "LEAD_RULINGS.md:36-45",
+      "before_any_result": true
+    },
+    {
+      "id": "D8c",
+      "old": "SPC-130 manual",
+      "new": "the official Becker & Hickl manual that explicitly covers SPC-131",
+      "where": "LEAD_RULINGS.md:67-73",
+      "before_any_result": true
+    },
+    {
+      "id": "R1",
+      "old": "B split IDs '-L{level}' (S3_DRAFT.md:236)",
+      "new": "'-L{level_idx}', idx 0..3",
+      "where": "LEAD_RULINGS.md:48"
+    },
+    {
+      "id": "R2a",
+      "old": "C.primary: 'median absolute midpoint error across six ratios' (plan/protocol.json:116)",
+      "new": "C.headline_value (descriptive)",
+      "where": "LEAD_RULINGS.md:49-52"
+    },
+    {
+      "id": "R2b",
+      "old": "C.optional.primary: 'absolute slope deviation relative to the eight-point slope' (plan/protocol.json:139)",
+      "new": "C.C4.headline_metric (descriptive)",
+      "where": "LEAD_RULINGS.md:49-52"
+    },
+    {
+      "id": "version",
+      "old": "draft-1 (plan/protocol.json:2)",
+      "new": "S3-frozen-1"
+    }
+  ],
+  "rulings_applied": {
+    "D0": "A.hypothesis, B.hypothesis, C.hypothesis; directions as drafted; labels per D0",
+    "D1": "B.failed_policy_definition",
+    "D2": "C.primary_comparison, C.headline_value",
+    "D3": "A.tie_break, A.selection_loss_comparison (Guide:137); pilot rule only as 'pilot anchor'",
+    "D4": "A.stage_use, B.stage_use",
+    "D5": "A.review_windows",
+    "D6": "C.synthetic_profiles",
+    "D7": "paired_resampling (D7 final)",
+    "D8": "A.A5.rule_current_text, rule_changes",
+    "D8b": "A.A5.rule_current_text, decision_path",
+    "D8c": "A.A5.board_conflict, decision_path, skip_reasons",
+    "D9": "A.third_policy -> OA1",
+    "D10": "B.B4.channel_parameters.datasheet_check -> OA4",
+    "D11": "s3.seed_registry.substreams",
+    "D12": "s3.split_digest -> OA6",
+    "D13": "s3.pushes (not an S3 item)",
+    "D14": "deviations",
+    "D15": "s3.authorisation_record",
+    "R1": "B.split_ids",
+    "R2": "C.headline_value, C.C4.headline_metric",
+    "A5 addendum": "A.A5.bin_width_ps_per_channel, A.A5.count_units"
+  },
+  "deviations": [
+    {
+      "id": "DV1",
+      "from": "AGENTS.md:7 'Use one local agent'",
+      "to": "several specialist bots under a one-writer-at-a-time rule owned by the Research Lead",
+      "ruling": "D14"
+    },
+    {
+      "id": "DV2",
+      "from": "Guide:69 'skipped' = absent files or unavailable local model",
+      "to": "A5 is marked skipped when bin width or count units are not documented by a permitted source",
+      "ruling": "D14"
+    },
+    {
+      "id": "DV3",
+      "from": "Guide:30 'Python 3.9+' as the supported floor",
+      "to": "verified on 3.11.18 and 3.13.5 only; 3.9 INCONCLUSIVE (no interpreter, not installed)",
+      "ruling": "D7 final / D14"
+    },
+    {
+      "id": "DV4",
+      "from": "Guide output names (Guide:167,247,303,347)",
+      "to": "SIMULATED_ / MIXED_ prefixes per s3.simulated_naming.rename_map",
+      "ruling": "Lead decision"
+    },
+    {
+      "id": "DV5",
+      "from": "plan/tasks.csv statuses",
+      "to": "no 'awaiting audit' value exists (tools/check.py:54); S3 stays 'active' until the Auditor passes the freeze",
+      "ruling": "freeze step 6"
+    },
+    {
+      "id": "DV6",
+      "from": "Guide:105 'work/run_all.py' to be built; Guide:104 split recipe",
+      "to": "digest generators are separate ID-only scripts per study owner (OA6)",
+      "ruling": "D12"
+    }
+  ],
+  "open_addenda": [
+    {
+      "id": "OA1",
+      "field": "A.third_policy",
+      "owner": "Decision Policy Scientist",
+      "content": "empty-bin trigger and exact fallback rule, from A2 development data only; descriptive policy",
+      "gates": "any A3 test (stage 2) scoring",
+      "form": "dated addendum with sha256 recorded in HANDOFF.md",
+      "ruling": "D9"
+    },
+    {
+      "id": "OA2",
+      "field": "A.A5.count_units, A.A5 board manual and formula",
+      "owner": "Decision Policy Scientist computes; Auditor reproduces",
+      "content": "official Becker & Hickl manual covering SPC-131 (URL, date read); verbatim formula and .ini values; definition of the histogram values; ps/ch cross-check against Table1",
+      "gates": "opening ANY A5 curve (.DAT/.TRS); if unmet, A5 = skipped with the stated reason",
+      "ruling": "D8b, D8c, A5 addendum"
+    },
+    {
+      "id": "OA3",
+      "field": "A5 input map, splits, fault strengths, exclusions",
+      "owner": "Decision Policy Scientist",
+      "content": "data map, group key, injected-fault strengths relative to development variability, exclusions with reasons, split IDs and digests",
+      "gates": "viewing any A5 score (Guide:104)",
+      "ruling": "Guide:104"
+    },
+    {
+      "id": "OA4",
+      "field": "B.B4.channel_parameters.datasheet_check, B.B4.known_irregularity.grid_handling, B4 target and units",
+      "owner": "Spectroscopy & Chemometrics Scientist",
+      "content": "dated read of AS7341 DS000504 Fig. 7 (plan/sources.csv:9); rule for the Bronte_75_F.txt excitation grid (43 points) versus 47-point files; target identification from metadata; unit questions in B.B4.units_unknown; feature definitions; split of source waters",
+      "gates": "any B4 modelling or scoring",
+      "ruling": "D10, task (b)"
+    },
+    {
+      "id": "OA5",
+      "field": "C.C4.window_and_processing_rules, C.C4.exclusion_rules, C4 material wording",
+      "owner": "Spectroscopy & Chemometrics Scientist, rules set from references and development layers (5 and 10 mm) only",
+      "content": "fit window, baseline and normalisation treatment, flagging rules, exclusions, the final wording for acrylic / blue polypropylene versus PET, samples-per-layer count, zero-offset and subtracted spectra treatment",
+      "gates": "opening ANY C4 profile",
+      "ruling": "LEAD_RULINGS.md:29"
+    },
+    {
+      "id": "OA6",
+      "field": "s3.split_digest (work/split_digests.json)",
+      "owner": "A: Decision Policy Scientist; B and C: Spectroscopy & Chemometrics Scientist; Auditor reproduces",
+      "content": "ID-only generator and digests per s3.split_digest; master digest",
+      "gates": "the first dev-phase run of each study; in all cases before any final scoring (tasks.csv:4 acceptance)",
+      "ruling": "D12"
+    },
+    {
+      "id": "OA7",
+      "field": "s3.seed_registry.extra_check",
+      "owner": "Reproducibility Auditor (script reviewed by another bot)",
+      "content": "script asserting uniqueness over all seeds incl. 2027-2029, 71000, 81000 and substreams",
+      "gates": "first dev-phase run",
+      "ruling": "I7"
+    },
+    {
+      "id": "OA8",
+      "field": "AX evidence file",
+      "owner": "Research Lead",
+      "content": "file giving the AX skip reason, linked from tasks.csv",
+      "gates": "setting the AX row to skipped",
+      "ruling": "skipped_blocked_register"
+    }
+  ]
+}
